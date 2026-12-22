@@ -1,0 +1,177 @@
+:root {
+  --text: #1a1a1a;
+  --muted: #555;
+  --accent: #1f5fae;
+  --line: #ddd;
+  --bg-soft: #f6f7f9;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: #fff;
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+a { color: var(--accent); }
+a:focus-visible, .btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+h1, h2, h3 { line-height: 1.4; }
+h2 {
+  margin: 56px 0 16px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--text);
+  font-size: 1.35rem;
+}
+h3 { margin: 32px 0 8px; font-size: 1.1rem; }
+
+img { max-width: 100%; height: auto; }
+
+.shot {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  background: #fff;
+}
+
+.small { font-size: 0.875rem; color: var(--muted); }
+
+/* ---------- top: hero ---------- */
+.hero { padding: 40px 0 8px; }
+.hero h1 { margin: 0; font-size: 2rem; }
+.hero .role { margin: 4px 0 24px; font-weight: bold; }
+
+.summary { margin: 0; }
+.summary dt { margin-top: 12px; font-weight: bold; }
+.summary dd { margin: 0; }
+
+.hero-shot { margin: 24px auto 0; max-width: 220px; }
+
+@media (min-width: 720px) {
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 40px;
+    align-items: start;
+  }
+  .hero-shot { max-width: 280px; margin: 0; }
+}
+
+/* ---------- lists ---------- */
+.intro h3 { margin-top: 24px; }
+.intro ul, .intro p { margin: 4px 0; }
+ul { padding-left: 1.4em; }
+
+/* ---------- project cards ---------- */
+.card {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.card h3 { margin: 0 0 4px; font-size: 1.25rem; }
+.card-body { display: grid; gap: 20px; }
+.card-shot { max-width: 180px; margin: 0 auto; }
+@media (min-width: 720px) {
+  .card-body { grid-template-columns: 1fr 180px; }
+  .card-shot { margin: 0; grid-column: 2; grid-row: 1; }
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.tags li {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  font-size: 0.8125rem;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+}
+.btn.primary { background: var(--accent); color: #fff; }
+
+.note { margin: 8px 0 0; }
+
+/* ---------- skills ---------- */
+.skills h3 { margin-top: 20px; }
+.skills ul { margin: 4px 0; }
+
+/* ---------- detail page ---------- */
+.back { display: inline-block; margin-top: 24px; }
+.points {
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--bg-soft);
+}
+.points ol { margin: 8px 0 0; padding-left: 1.4em; }
+.toc ol { padding-left: 1.4em; }
+.code-link { margin-top: 12px; font-size: 0.9375rem; }
+
+.shots {
+  display: grid;
+  gap: 24px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+  justify-items: center;
+}
+.shots li { max-width: 240px; text-align: center; }
+.shots img { margin-bottom: 4px; }
+@media (min-width: 720px) {
+  .shots { grid-template-columns: repeat(3, 1fr); }
+}
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { white-space: nowrap; background: var(--bg-soft); }
+
+figure { margin: 16px 0; }
+figure svg { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
+figcaption { margin-top: 8px; font-size: 0.9375rem; }
+
+/* ---------- footer ---------- */
+footer {
+  margin-top: 64px;
+  padding: 24px 0 40px;
+  border-top: 1px solid var(--line);
+}
+footer p { margin: 4px 0; }

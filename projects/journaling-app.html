@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>journaling-app の設計 | harolddd1234 のポートフォリオ</title>
+<meta name="description" content="毎日使っている日記・体調記録アプリ（PWA）の設計の詳細。13版のスキーマ移行、スマホとPCの同期の設計判断、自動テスト。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="harolddd1234 のポートフォリオ">
+<meta property="og:title" content="journaling-app の設計 | harolddd1234">
+<meta property="og:description" content="毎日使っている日記・体調記録アプリ（PWA）の設計の詳細。13版のスキーマ移行、スマホとPCの同期の設計判断、自動テスト。">
+<meta property="og:url" content="https://harolddd1234.github.io/projects/journaling-app.html">
+<meta property="og:image" content="https://harolddd1234.github.io/images/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="harolddd1234 のポートフォリオ。日記アプリの日次ページの画面">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<main class="wrap">
+
+<a class="back" href="../">← トップへ戻る</a>
+
+<h1>journaling-app の設計</h1>
+<p>毎日使っている日記・体調記録アプリ。スマホとPCで同期する PWA です。</p>
+<ul class="links">
+  <li><a class="btn" href="https://harolddd1234.github.io/journaling-app/" aria-label="journaling-app のデモ">デモ <span aria-hidden="true">↗</span></a></li>
+  <li><a class="btn" href="https://github.com/harolddd1234/journaling-app" aria-label="journaling-app のリポジトリ（GitHub）">リポジトリ <span aria-hidden="true">↗</span></a></li>
+</ul>
+<p class="note small">デモは架空のデータ入りで、ログインは不要です。入力はそのブラウザの中にだけ保存されます。</p>
+
+<div class="points">
+  <strong>この作品で見てほしい3点</strong>
+  <ol>
+    <li>データ構造を13回変えても、記録を失わない移行</li>
+    <li>スマホとPCの両方で書いても、他の端末の変更を上書きしない保存のしかた</li>
+    <li>同期の方式を自作案と比べて選び、判断を仕様書に残したこと</li>
+  </ol>
+</div>
+
+<nav class="toc" aria-labelledby="toc-title">
+  <h2 id="toc-title">目次</h2>
+  <ol>
+    <li><a href="#background">背景</a></li>
+    <li><a href="#features">主な機能</a></li>
+    <li><a href="#architecture">構成</a></li>
+    <li><a href="#migration">データ移行</a></li>
+    <li><a href="#sync">同期の設計判断</a></li>
+    <li><a href="#quality">テストと品質</a></li>
+    <li><a href="#process">開発の進め方</a></li>
+    <li><a href="#future">今後の課題</a></li>
+  </ol>
+</nav>
+
+<section id="background" aria-labelledby="background-title">
+  <h2 id="background-title">背景</h2>
+  <p>紙のジャーナリングは続きませんでした。そこで、技術の習得も兼ねて、自分が毎日使う記録アプリを作りました（2026年8月〜）。</p>
+  <p>電車での移動中や休憩中に少しずつ書きためています。たまった記録は Claude に週ごとに分析させ、その結果を見て生活習慣を直しています。</p>
+  <p>使い始めてからの変化</p>
+  <ul>
+    <li>週ごとの分析に使うため、こまめに記録する習慣がつきました</li>
+    <li>体調を崩したときに対策を立てやすくなり、前より早く回復できるようになりました</li>
+  </ul>
+</section>
+
+<section id="features" aria-labelledby="features-title">
+  <h2 id="features-title">主な機能</h2>
+  <ul class="shots">
+    <li><img class="shot" src="../images/journaling-daily.webp" width="720" height="1558" loading="lazy"
+      alt="日次ページ: 今日のハイライトと、朝・午前・午後の出来事を記録したストーリー日記"><span class="small">日次ページ</span></li>
+    <li><img class="shot" src="../images/journaling-monthly.webp" width="720" height="1558" loading="lazy"
+      alt="月次ページ: 今月の目標、改善項目、睡眠時間のグラフ"><span class="small">月次ページ</span></li>
+    <li><img class="shot" src="../images/journaling-schedule.webp" width="720" height="1558" loading="lazy"
+      alt="スケジュール: 理想の1日と実際の過ごし方を左右に並べた表示"><span class="small">スケジュール</span></li>
+  </ul>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">画面</th><th scope="col">内容</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">日次ページ</th><td>習慣トラッカー、体調ログ（睡眠・食事・カフェインなど）、睡眠日誌、出来事を時系列で書くストーリー日記。入力は自動保存</td></tr>
+      <tr><th scope="row">月次ページ</th><td>今月の目標、習慣の達成表、体調ログのグラフ</td></tr>
+      <tr><th scope="row">スケジュール</th><td>理想の1日のパターンと実際の過ごし方を並べて比べる</td></tr>
+      <tr><th scope="row">読書メモ</th><td>本ごとのメモ一覧と月ごとのレポート</td></tr>
+      <tr><th scope="row">反応時間テスト</th><td>眠気の目安を測る簡易テスト（PVT）と、直近の結果との比較</td></tr>
+      <tr><th scope="row">データ管理</th><td>JSONでのエクスポート・インポート（範囲指定、取り込み前の自動バックアップ）</td></tr>
+      <tr><th scope="row">クラウド同期</th><td>メールのワンタイムコードでログイン。初めて同期するときは、どちらの端末の記録を正にするかを選ぶ</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="architecture" aria-labelledby="architecture-title">
+  <h2 id="architecture-title">構成</h2>
+  <figure>
+    <svg viewBox="0 0 360 300" role="img" aria-labelledby="arch-title arch-desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="arch-title">journaling-app の構成図</title>
+      <desc id="arch-desc">スマホ（PWA）とPC（ブラウザ）のそれぞれで、React の画面が端末内の IndexedDB を読み書きする。各端末の IndexedDB は、ログインしたときだけ Dexie Cloud と双方向に同期する。</desc>
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/>
+        </marker>
+      </defs>
+      <g font-family="system-ui, sans-serif" font-size="13" fill="#1a1a1a" text-anchor="middle">
+        <rect x="8" y="8" width="160" height="140" rx="10" fill="#f6f7f9" stroke="#999"/>
+        <text x="88" y="30" font-weight="bold">スマホ（PWA）</text>
+        <rect x="28" y="44" width="120" height="30" rx="6" fill="#fff" stroke="#1f5fae"/>
+        <text x="88" y="64">React の画面</text>
+        <line x1="88" y1="74" x2="88" y2="98" stroke="#1a1a1a" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+        <rect x="28" y="100" width="120" height="30" rx="6" fill="#fff" stroke="#1f5fae"/>
+        <text x="88" y="120">IndexedDB</text>
+
+        <rect x="192" y="8" width="160" height="140" rx="10" fill="#f6f7f9" stroke="#999"/>
+        <text x="272" y="30" font-weight="bold">PC（ブラウザ）</text>
+        <rect x="212" y="44" width="120" height="30" rx="6" fill="#fff" stroke="#1f5fae"/>
+        <text x="272" y="64">React の画面</text>
+        <line x1="272" y1="74" x2="272" y2="98" stroke="#1a1a1a" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+        <rect x="212" y="100" width="120" height="30" rx="6" fill="#fff" stroke="#1f5fae"/>
+        <text x="272" y="120">IndexedDB</text>
+
+        <line x1="88" y1="150" x2="150" y2="236" stroke="#1a1a1a" stroke-dasharray="5 4" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+        <line x1="272" y1="150" x2="210" y2="236" stroke="#1a1a1a" stroke-dasharray="5 4" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+        <rect x="112" y="180" width="136" height="24" rx="4" fill="#fff"/>
+        <text x="180" y="197">ログイン時のみ同期</text>
+
+        <rect x="100" y="238" width="160" height="50" rx="25" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+        <text x="180" y="268" font-weight="bold">Dexie Cloud</text>
+      </g>
+    </svg>
+    <figcaption>画面は常に端末内のDB（IndexedDB）を読み書きし、同期は裏で行います。ログインしなければ、端末の中だけで完結して動きます（オフラインでも記録できます）。</figcaption>
+  </figure>
+</section>
+
+<section id="migration" aria-labelledby="migration-title">
+  <h2 id="migration-title">データ移行</h2>
+  <ul>
+    <li>使いながら機能を足してきたため、DBのスキーマは v1 から v13 まで段階的に変えてきました。そのうち、保存済みのデータを書き換える移行は5回です（v3・5・7・10・11）。</li>
+    <li>同期を入れるにあたり、データを書き換える版上げは v11 を最後にしました。v12 以降は、版上げ時のデータ変換（Dexie の <code>upgrade()</code>）を使いません。端末ごとに変換が走ると、同期で届いたデータと食い違うためです。</li>
+    <li>代わりに、データの形を変えるときは、読み込み・保存・インポートで新旧どちらの形も受け付けるようにしています。</li>
+    <li>この決まりは、自動テストで「v11 より後の版に <code>upgrade()</code> がないこと」を検査して守っています。</li>
+  </ul>
+  <p class="code-link">→ 該当コード（GitHub）:
+    <a href="https://github.com/harolddd1234/journaling-app/blob/1cf540fbf9bc2d91e84c4e4151cbd450cad94ee0/src/db/schema.ts#L214-L224">最後の変換（v11）</a>、
+    <a href="https://github.com/harolddd1234/journaling-app/blob/1cf540fbf9bc2d91e84c4e4151cbd450cad94ee0/src/db/schema.test.ts#L160-L175">禁止を検査するテスト</a></p>
+</section>
+
+<section id="sync" aria-labelledby="sync-title">
+  <h2 id="sync-title">同期の設計判断</h2>
+  <p>同期と競合の解決そのものは、Dexie Cloud（IndexedDB 用の同期サービス）の機能です。このアプリでは、その上で「どの単位で書き込むか」「初めて同期するとき手元のデータをどう扱うか」などを決めて作りました。</p>
+
+  <h3>方式を比べて選んだ</h3>
+  <p>Supabase などを使い、同期処理を自作する案と比べました。削除の記録、未送信の変更の管理、競合の解決をすべて自作すると、「データが黙って消える」経路を潰しきる負担が大きくなります。個人の使い方（スマホとPCを交互に使い、同じ日を同時に編集することはほぼない）では見合わないと判断し、Dexie Cloud を選びました。比べた案と理由は仕様書に残しています。</p>
+
+  <h3>自分で作った部分</h3>
+  <ul>
+    <li><strong>変えた項目だけ書き込む</strong>: 日次ページは、ページ全体ではなく変えた項目だけを保存します。開いている間に別の端末で更新された項目は、画面に読み直します。</li>
+    <li><strong>初めて同期するときの確認</strong>: 「この端末が最初（クラウドへ上げる）」「この端末のデータを捨ててクラウドに合わせる」「やめる」から選びます。選ぶ前にバックアップを保存でき、また、クラウドの記録を一度受け取り終えるまでは、アプリが自動で作るデータ（空の習慣の枠など）の作成を止め、他の端末の記録を上書きしたり重複させたりしないようにしています。</li>
+    <li><strong>設定ミスを本番に出さない</strong>: 本番ビルドで同期先のURLが空や不正な形なら、ビルドを止めます。前の版が配られ続けるので、壊れた版は届きません。</li>
+    <li><strong>同期が止まったら知らせる</strong>: 同期が止まっている間は、画面に帯を出して知らせます。</li>
+  </ul>
+  <p>同期先のURLは配布するJSに含まれるため、秘密情報としては扱っていません。データを守るのは、登録済みのメールアドレスだけがログインできる設定と、接続元の許可リストです。</p>
+  <p class="code-link">→ 該当コード（GitHub）:
+    <a href="https://github.com/harolddd1234/journaling-app/blob/1cf540fbf9bc2d91e84c4e4151cbd450cad94ee0/docs/app_specification.md#L107-L112">仕様書の比較と判断</a>、
+    <a href="https://github.com/harolddd1234/journaling-app/blob/master/src/lib/dailyPageDiff.ts">差分の計算</a>、
+    <a href="https://github.com/harolddd1234/journaling-app/blob/master/src/db/dailyPages.ts">項目単位の保存</a>、
+    <a href="https://github.com/harolddd1234/journaling-app/blob/master/src/features/cloud/CloudLoginPage.tsx">初回同期の画面</a>、
+    <a href="https://github.com/harolddd1234/journaling-app/blob/master/src/db/syncGate.ts">自動作成の一時停止</a>、
+    <a href="https://github.com/harolddd1234/journaling-app/blob/master/src/lib/cloudUrlCheck.ts">URLの検査</a>、
+    <a href="https://github.com/harolddd1234/journaling-app/blob/master/src/components/SyncStoppedBanner.tsx">停止の通知</a></p>
+</section>
+
+<section id="quality" aria-labelledby="quality-title">
+  <h2 id="quality-title">テストと品質</h2>
+  <ul>
+    <li>自動テストは Vitest で 29ファイル・325件（2026-12-22時点）。fake-indexeddb を使い、DBの読み書きまで含めてテストしています。</li>
+    <li>TypeScript は strict、lint は oxlint。</li>
+    <li>push のたびに GitHub Actions で型チェック・lint・テストを実行します。</li>
+  </ul>
+  <p class="code-link">→ 該当コード（GitHub）:
+    <a href="https://github.com/harolddd1234/journaling-app/blob/master/.github/workflows/ci.yml">CI の設定</a></p>
+</section>
+
+<section id="process" aria-labelledby="process-title">
+  <h2 id="process-title">開発の進め方</h2>
+  <ul>
+    <li>仕様書を単一の情報源とし、仕様を変えるときは先に仕様書を更新してから実装します。</li>
+    <li>実装には AI エージェント（Claude Code）を使っています。守らせるルールは CLAUDE.md に書いています。</li>
+    <li>方針と設計の判断は自分で行います。実装の前に、AI に「UI/UX」と「シニアエンジニア」の2つの観点でレビューさせ、その結果を見て採否を決めます。判断は自分、実装とレビューは AI という分担です。</li>
+  </ul>
+  <p class="code-link">→ 該当コード（GitHub）:
+    <a href="https://github.com/harolddd1234/journaling-app/blob/master/docs/app_specification.md">仕様書</a>、
+    <a href="https://github.com/harolddd1234/journaling-app/blob/master/CLAUDE.md">CLAUDE.md</a></p>
+</section>
+
+<section id="future" aria-labelledby="future-title">
+  <h2 id="future-title">今後の課題</h2>
+  <ul>
+    <li>端末内に保存するデータの暗号化</li>
+    <li>AI が項目を順に質問し、それに答える形で日記を書ける入力</li>
+    <li>記録画面の改良（項目が増えてきたため、日々の細かな操作や表示で負担になっている部分を直す）</li>
+    <li>過去の記録を、ノートをめくるように手軽に読める表示</li>
+    <li>Claude での週ごとの分析の完全自動化（今は手動でエクスポートしたデータを Google ドライブに置き、そこから読ませている）</li>
+  </ul>
+</section>
+
+<a class="back" href="../">← トップへ戻る</a>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="https://github.com/harolddd1234">GitHub（harolddd1234）<span aria-hidden="true"> ↗</span></a></p>
+    <p class="small">最終更新 2026-12-22</p>
+  </div>
+</footer>
+</body>
+</html>
