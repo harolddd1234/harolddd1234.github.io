@@ -18,7 +18,7 @@ images/                       スクショ（幅720pxの WebP）と OGP 画像�
 
 ## 数字や日付を更新するときに直す箇所
 
-反映済み: journaling-app `197ff7f`（2026-12-22）
+反映済み: journaling-app `bb71c78`（2026-12-24）
 
 | 内容 | 箇所 | 出どころ（journaling-app） |
 |---|---|---|
