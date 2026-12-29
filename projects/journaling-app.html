@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>journaling-app の設計 | harolddd1234 のポートフォリオ</title>
-<meta name="description" content="毎日使っている日記・体調記録アプリ（PWA）の設計の詳細。13版のスキーマ移行、スマホとPCの同期の設計判断、自動テスト。">
+<meta name="description" content="毎日使っている日記・体調記録アプリ（PWA）の設計の詳細。14版のスキーマ移行、スマホとPCの同期の設計判断、自動テスト。">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="harolddd1234 のポートフォリオ">
 <meta property="og:title" content="journaling-app の設計 | harolddd1234">
-<meta property="og:description" content="毎日使っている日記・体調記録アプリ（PWA）の設計の詳細。13版のスキーマ移行、スマホとPCの同期の設計判断、自動テスト。">
+<meta property="og:description" content="毎日使っている日記・体調記録アプリ（PWA）の設計の詳細。14版のスキーマ移行、スマホとPCの同期の設計判断、自動テスト。">
 <meta property="og:url" content="https://harolddd1234.github.io/projects/journaling-app.html">
 <meta property="og:image" content="https://harolddd1234.github.io/images/ogp.png">
 <meta property="og:image:width" content="1200">
@@ -34,7 +34,7 @@
 <div class="points">
   <strong>この作品で見てほしい3点</strong>
   <ol>
-    <li>データ構造を13回変えても、記録を失わない移行</li>
+    <li>データ構造を14回変えても、記録を失わない移行</li>
     <li>スマホとPCの両方で書いても、他の端末の変更を上書きしない保存のしかた</li>
     <li>同期の方式を自作案と比べて選び、判断を仕様書に残したこと</li>
   </ol>
@@ -80,6 +80,7 @@
     <thead><tr><th scope="col">画面</th><th scope="col">内容</th></tr></thead>
     <tbody>
       <tr><th scope="row">日次ページ</th><td>習慣トラッカー、体調ログ（睡眠・食事・カフェインなど）、睡眠日誌、出来事を時系列で書くストーリー日記。入力は自動保存</td></tr>
+      <tr><th scope="row">不調日モード</th><td>体調が悪く記録できない日も、起床時の体調などをボタンで選ぶだけで記録を残せる。調子が戻ったら、不調だった期間をまとめて振り返り、回復のきっかけを書き残す</td></tr>
       <tr><th scope="row">月次ページ</th><td>今月の目標、習慣の達成表、体調ログのグラフ</td></tr>
       <tr><th scope="row">スケジュール</th><td>理想の1日のパターンと実際の過ごし方を並べて比べる</td></tr>
       <tr><th scope="row">読書メモ</th><td>本ごとのメモ一覧と月ごとのレポート</td></tr>
@@ -135,7 +136,7 @@
 <section id="migration" aria-labelledby="migration-title">
   <h2 id="migration-title">データ移行</h2>
   <ul>
-    <li>使いながら機能を足してきたため、DBのスキーマは v1 から v13 まで段階的に変えてきました。そのうち、保存済みのデータを書き換える移行は5回です（v3・5・7・10・11）。</li>
+    <li>使いながら機能を足してきたため、DBのスキーマは v1 から v14 まで段階的に変えてきました。そのうち、保存済みのデータを書き換える移行は5回です（v3・5・7・10・11）。</li>
     <li>同期を入れるにあたり、データを書き換える版上げは v11 を最後にしました。v12 以降は、版上げ時のデータ変換（Dexie の <code>upgrade()</code>）を使いません。端末ごとに変換が走ると、同期で届いたデータと食い違うためです。</li>
     <li>代わりに、データの形を変えるときは、読み込み・保存・インポートで新旧どちらの形も受け付けるようにしています。</li>
     <li>この決まりは、自動テストで「v11 より後の版に <code>upgrade()</code> がないこと」を検査して守っています。</li>
@@ -173,7 +174,7 @@
 <section id="quality" aria-labelledby="quality-title">
   <h2 id="quality-title">テストと品質</h2>
   <ul>
-    <li>自動テストは Vitest で 29ファイル・330件（2026-12-24時点）。fake-indexeddb を使い、DBの読み書きまで含めてテストしています。</li>
+    <li>自動テストは Vitest で 33ファイル・381件（2026-12-29時点）。fake-indexeddb を使い、DBの読み書きまで含めてテストしています。</li>
     <li>TypeScript は strict、lint は oxlint。</li>
     <li>push のたびに GitHub Actions で型チェック・lint・テストを実行します。</li>
   </ul>
@@ -198,7 +199,7 @@
   <ul>
     <li>端末内に保存するデータの暗号化</li>
     <li>AI が項目を順に質問し、それに答える形で日記を書ける入力</li>
-    <li>記録画面の改良（項目が増えてきたため、日々の細かな操作や表示で負担になっている部分を直す）</li>
+    <li>記録画面の改良の続き（月次ページの記録の一覧を、日ごとの記録の中身が分かる形にする）</li>
     <li>過去の記録を、ノートをめくるように手軽に読める表示</li>
     <li>Claude での週ごとの分析の完全自動化（今は手動でエクスポートしたデータを Google ドライブに置き、そこから読ませている）</li>
   </ul>
@@ -211,7 +212,7 @@
 <footer>
   <div class="wrap">
     <p><a href="https://github.com/harolddd1234">GitHub（harolddd1234）<span aria-hidden="true"> ↗</span></a></p>
-    <p class="small">最終更新 2026-12-24</p>
+    <p class="small">最終更新 2026-12-29</p>
   </div>
 </footer>
 </body>
